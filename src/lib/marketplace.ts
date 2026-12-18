@@ -111,11 +111,17 @@ export function cartTotal(cart: Skin[]): number {
 
 export type CheckoutResult =
   | { ok: true; balance: number; inventory: Skin[] }
-  | { ok: false; reason: "empty" | "insufficient" };
+  | { ok: false; reason: "empty" | "signed-out" | "insufficient" };
 
-// A purchase only goes through when the balance covers the whole cart.
-export function checkout(balance: number, cart: Skin[], inventory: Skin[]): CheckoutResult {
+// Anyone can browse, but buying needs a signed-in visitor and a balance that covers the whole cart.
+export function checkout(
+  balance: number,
+  cart: Skin[],
+  inventory: Skin[],
+  signedIn: boolean,
+): CheckoutResult {
   if (cart.length === 0) return { ok: false, reason: "empty" };
+  if (!signedIn) return { ok: false, reason: "signed-out" };
   const total = cartTotal(cart);
   if (balance < total) return { ok: false, reason: "insufficient" };
   return { ok: true, balance: balance - total, inventory: [...cart, ...inventory] };

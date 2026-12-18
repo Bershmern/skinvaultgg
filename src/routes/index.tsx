@@ -1,7 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { generateSkinSVG } from "@/components/skinvault/skin-art";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuthUser } from "@/lib/auth-context";
 import {
   ALL_GAMES,
   GAMES,
@@ -79,6 +82,8 @@ const DROPS: { emoji: string; who: string; verb: string; item: string; price: st
   { emoji: "🛡️", who: "OG_Drop", verb: "bought", item: "Renegade Raider", price: "$245.00" },
 ];
 
+const CART_KEY = "skinvault-cart";
+
 const DEPOSIT_ADDRESS = "0xA24f29674747F53d7cDa7eC7Dcb654fe1E5d0D67";
 
 const NAV_BTN =
@@ -99,6 +104,35 @@ function Index() {
   const [toast, setToast] = useState({ msg: "", visible: false });
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const proofInput = useRef<HTMLInputElement>(null);
+  const user = useAuthUser();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  // The cart survives the trip to the sign-in page and back.
+  const cartLoaded = useRef(false);
+  useEffect(() => {
+    try {
+      const ids: unknown = JSON.parse(sessionStorage.getItem(CART_KEY) ?? "[]");
+      if (Array.isArray(ids)) {
+        const saved = ids.flatMap((id) => SKINS.filter((s) => s.id === id));
+        if (saved.length > 0) setCart(saved);
+      }
+    } catch {
+      // A broken saved cart just starts empty.
+    }
+    cartLoaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (!cartLoaded.current) return;
+    sessionStorage.setItem(CART_KEY, JSON.stringify(cart.map((s) => s.id)));
+  }, [cart]);
+
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    showToast("You have been signed out.");
+  };
 
   useEffect(
     () => () => {
@@ -132,10 +166,12 @@ function Index() {
   };
 
   const completePurchase = () => {
-    const result = checkout(balance, cart, inventory);
+    const result = checkout(balance, cart, inventory, Boolean(user));
     if (!result.ok) {
       if (result.reason === "empty") {
         showToast("Your cart is empty.");
+      } else if (result.reason === "signed-out") {
+        void navigate({ to: "/auth" });
       } else {
         showToast("Insufficient balance. Please top up.");
         setTopupOpen(true);
@@ -252,6 +288,23 @@ function Index() {
                 </span>
               )}
             </button>
+
+            {user ? (
+              <button
+                onClick={signOut}
+                title={user.email ?? undefined}
+                className={`${NAV_BTN} text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 whitespace-nowrap`}
+              >
+                Sign out
+              </button>
+            ) : user === null ? (
+              <Link
+                to="/auth"
+                className={`${NAV_BTN} text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 whitespace-nowrap`}
+              >
+                Sign in
+              </Link>
+            ) : null}
 
             <button
               onClick={toggleTheme}
@@ -529,8 +582,13 @@ function Index() {
                 onClick={completePurchase}
                 className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition shadow-lg shadow-indigo-500/20 cursor-pointer"
               >
-                Complete Purchase
+                {user ? "Complete Purchase" : "Sign in to buy"}
               </button>
+              {!user && cart.length > 0 && (
+                <p className="text-xs text-center text-slate-500 dark:text-slate-400">
+                  You need an account to buy. Your cart will be waiting when you're back.
+                </p>
+              )}
             </div>
           </div>
         </div>

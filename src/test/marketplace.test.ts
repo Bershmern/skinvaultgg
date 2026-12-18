@@ -9,17 +9,21 @@ const byId = (id: number) => {
 
 describe("checkout", () => {
   it("deducts the cart total and moves items to the inventory", () => {
-    const r = checkout(1450, [byId(1), byId(8)], []);
+    const r = checkout(1450, [byId(1), byId(8)], [], true);
     expect(r).toMatchObject({ ok: true, balance: 1062 });
     if (r.ok) expect(r.inventory.map((s) => s.id)).toEqual([1, 8]);
   });
 
   it("refuses when the balance does not cover the cart", () => {
-    expect(checkout(1450, [byId(13), byId(3)], [])).toEqual({ ok: false, reason: "insufficient" });
+    expect(checkout(1450, [byId(13), byId(3)], [], true)).toEqual({ ok: false, reason: "insufficient" });
+  });
+
+  it("refuses visitors who are not signed in", () => {
+    expect(checkout(1450, [byId(8)], [], false)).toEqual({ ok: false, reason: "signed-out" });
   });
 
   it("refuses an empty cart", () => {
-    expect(checkout(1450, [], [])).toEqual({ ok: false, reason: "empty" });
+    expect(checkout(1450, [], [], true)).toEqual({ ok: false, reason: "empty" });
   });
 });
 
