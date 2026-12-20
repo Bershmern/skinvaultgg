@@ -10,9 +10,6 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased flex flex-col items-center justify-center px-4 py-10">
       <Link to="/" className="flex items-center gap-2.5 mb-6">
-        <div className="w-9 h-9 rounded-xl bg-linear-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-indigo-500/25">
-          S
-        </div>
         <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           Skin<span className="text-indigo-600 dark:text-indigo-400">Vault</span>
         </span>
