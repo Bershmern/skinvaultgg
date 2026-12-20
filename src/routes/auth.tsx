@@ -10,6 +10,8 @@ const TITLE = "Sign in or create an account — SkinVault";
 const DESCRIPTION = "Sign in to SkinVault with your email and password, your Google account, or a link sent to your email.";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { mode?: "signup" } =>
+    search["mode"] === "signup" ? { mode: "signup" } : {},
   head: () => ({
     meta: [
       { title: TITLE },
@@ -49,7 +51,8 @@ const TABS: { id: Mode; label: string }[] = [
 function AuthPage() {
   const user = useAuthUser();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("signin");
+  const search = Route.useSearch();
+  const [mode, setMode] = useState<Mode>(search.mode ?? "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);

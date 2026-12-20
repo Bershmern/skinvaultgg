@@ -38,7 +38,8 @@ export const RARITIES: { id: RarityFilter; label: string }[] = [
   { id: "milspec", label: "Mil-Spec / Rare" },
 ];
 
-export const STARTING_BALANCE = 1450;
+// New customers start with nothing and top up before buying.
+export const STARTING_BALANCE = 0;
 
 export const SKINS: Skin[] = [
   // CS2

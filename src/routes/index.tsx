@@ -244,31 +244,35 @@ function Index() {
           </a>
 
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-            <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2 sm:px-3 py-1.5 text-xs sm:text-sm">
-              <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">Balance:</span>
-              <span data-testid="balance" className="font-bold font-mono text-slate-900 dark:text-white">
-                {formatMoney(balance)}
-              </span>
-            </div>
+            {user && (
+              <>
+                <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2 sm:px-3 py-1.5 text-xs sm:text-sm">
+                  <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">Balance:</span>
+                  <span data-testid="balance" className="font-bold font-mono text-slate-900 dark:text-white">
+                    {formatMoney(balance)}
+                  </span>
+                </div>
 
-            <button
-              onClick={() => setTopupOpen(true)}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-xl transition shadow-xs cursor-pointer whitespace-nowrap"
-              aria-label="Top Up"
-            >
-              +<span className="max-[379px]:hidden"> Top Up</span>
-            </button>
+                <button
+                  onClick={() => setTopupOpen(true)}
+                  className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-xl transition shadow-xs cursor-pointer whitespace-nowrap"
+                  aria-label="Top Up"
+                >
+                  +<span className="max-sm:hidden"> Top Up</span>
+                </button>
 
-            <button
-              onClick={() => setInventoryOpen(true)}
-              className={`relative ${NAV_BTN} text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 whitespace-nowrap`}
-            >
-              <span className="hidden sm:inline">Inventory</span>
-              <span className="sm:hidden">Inv</span>
-              <span className="ml-1 inline-flex items-center justify-center bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                {inventory.length}
-              </span>
-            </button>
+                <button
+                  onClick={() => setInventoryOpen(true)}
+                  className={`relative ${NAV_BTN} text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 whitespace-nowrap`}
+                >
+                  <span className="hidden sm:inline">Inventory</span>
+                  <span className="sm:hidden">Inv</span>
+                  <span className="ml-1 inline-flex items-center justify-center bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                    {inventory.length}
+                  </span>
+                </button>
+              </>
+            )}
 
             <button
               onClick={() => setCartOpen(true)}
@@ -298,12 +302,21 @@ function Index() {
                 Sign out
               </button>
             ) : user === null ? (
-              <Link
-                to="/auth"
-                className={`${NAV_BTN} text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 whitespace-nowrap`}
-              >
-                Sign in
-              </Link>
+              <div className="flex flex-col gap-1 shrink-0">
+                <Link
+                  to="/auth"
+                  search={{ mode: "signup" }}
+                  className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-1 rounded-lg transition shadow-xs whitespace-nowrap text-center"
+                >
+                  Sign up
+                </Link>
+                <Link
+                  to="/auth"
+                  className="bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium px-4 py-1 rounded-lg transition whitespace-nowrap text-center"
+                >
+                  Sign in
+                </Link>
+              </div>
             ) : null}
 
             <button
